@@ -1,8 +1,6 @@
 import { Transform } from "node:stream";
 import { AvifOptions, WebpOptions } from "sharp";
 import { Config as SvgOptions } from "svgo";
-
-//#region src/psimage.d.ts
 /**
  * Function for image optimization and conversion.
  * @param options - Options for image optimization and conversion.
@@ -57,9 +55,8 @@ declare function psimage(options?: {
   gifsicleOptions?: object | undefined;
   avifOptions?: AvifOptions | undefined;
   webpOptions?: WebpOptions | undefined;
-  convert?: 'none' | 'avif' | 'webp' | undefined;
+  convert?: "none" | "avif" | "webp" | undefined;
   silent?: boolean | undefined;
   verbose?: boolean | undefined;
 }): Transform;
-//#endregion
 export { type AvifOptions, type SvgOptions, type WebpOptions, psimage };

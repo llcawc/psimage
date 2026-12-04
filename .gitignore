@@ -17,3 +17,13 @@
 /**/Thumbs.db
 /**/[Dd]esktop.ini
 /**/*.lnk
+
+# AI tools local state
+.agent/
+.agents/
+.claude/
+.cursor/
+.gemini/
+.github/
+**/AGENTS.md
+**/CLAUDE.md

@@ -17,7 +17,7 @@ import { mozjpeg } from "mozjpeg-neo";
 import { optipng } from "optipng-neo";
 import isSvg from "is-svg";
 import { optimize } from "svgo";
-//#region src/avifcon.ts
+// src/avifcon.ts
 const defaultAvifOptions = {
 	quality: 90,
 	lossless: false,
@@ -35,8 +35,7 @@ var avifcon_default = (options) => async (buffer) => {
 		throw new PluginError("psimage", err);
 	}
 };
-//#endregion
-//#region src/exec-buffer.ts
+// src/exec-buffer.ts
 const execFileAsync = promisify(execFile);
 const inputPlaceholder = Symbol.for("exec-buffer.inputPath");
 const outputPlaceholder = Symbol.for("exec-buffer.outputPath");
@@ -47,11 +46,12 @@ async function execBuffer(options) {
 	const outputPath = join(tempDir, `exec-buffer-output-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 	try {
 		await writeFile(inputPath, input);
-		await execFileAsync(bin, args.map((arg) => {
+		const processedArgs = args.map((arg) => {
 			if (arg === inputPlaceholder) return inputPath;
 			if (arg === outputPlaceholder) return outputPath;
 			return arg;
-		}));
+		});
+		await execFileAsync(bin, processedArgs);
 		return await readFile(outputPath);
 	} finally {
 		try {
@@ -66,8 +66,7 @@ const execBufferWithProps = Object.assign(execBuffer, {
 	input: inputPlaceholder,
 	output: outputPlaceholder
 });
-//#endregion
-//#region src/is-gif.ts
+// src/is-gif.ts
 /**
 * Determines if a given buffer contains a GIF image by checking its magic number.
 *
@@ -84,8 +83,7 @@ function isGif(buffer) {
 	if (!buffer || buffer.length < 3) return false;
 	return buffer[0] === 71 && buffer[1] === 73 && buffer[2] === 70;
 }
-//#endregion
-//#region src/gifsicle.ts
+// src/gifsicle.ts
 var gifsicle_default = (options = {}) => async (buffer) => {
 	options = {
 		optimizationLevel: 3,
@@ -107,8 +105,7 @@ var gifsicle_default = (options = {}) => async (buffer) => {
 		args
 	});
 };
-//#endregion
-//#region src/is-jpg.ts
+// src/is-jpg.ts
 /**
 * Determines if a given buffer contains a JPEG image by checking its magic number.
 *
@@ -125,8 +122,7 @@ function isJpg(buffer) {
 	if (!buffer || buffer.length < 3) return false;
 	return buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255;
 }
-//#endregion
-//#region src/mozjpeg.ts
+// src/mozjpeg.ts
 var mozjpeg_default = (options = {}) => async (buffer) => {
 	const opts = {
 		quality: 95,
@@ -168,8 +164,7 @@ var mozjpeg_default = (options = {}) => async (buffer) => {
 		args
 	});
 };
-//#endregion
-//#region src/is-png.ts
+// src/is-png.ts
 /**
 * Determines if a given buffer contains a PNG image by checking its magic number.
 *
@@ -200,8 +195,7 @@ function isPng(buffer) {
 	if (!buffer || buffer.length < 8) return false;
 	return buffer[0] === 137 && buffer[1] === 80 && buffer[2] === 78 && buffer[3] === 71 && buffer[4] === 13 && buffer[5] === 10 && buffer[6] === 26 && buffer[7] === 10;
 }
-//#endregion
-//#region src/optipng.ts
+// src/optipng.ts
 var optipng_default = (options = {}) => async (buffer) => {
 	options = {
 		optimizationLevel: 3,
@@ -235,8 +229,7 @@ var optipng_default = (options = {}) => async (buffer) => {
 		args: arguments_
 	});
 };
-//#endregion
-//#region src/svgo.ts
+// src/svgo.ts
 const defaultSvgoOptions = { multipass: true };
 var svgo_default = (options = {}) => async (buffer) => {
 	try {
@@ -252,8 +245,7 @@ var svgo_default = (options = {}) => async (buffer) => {
 		throw new PluginError("psimage", err);
 	}
 };
-//#endregion
-//#region src/webpcon.ts
+// src/webpcon.ts
 const defaultWebpOptions = {
 	quality: 90,
 	lossless: false
@@ -269,8 +261,7 @@ var webpcon_default = (options) => async (buffer) => {
 		throw new PluginError("psimage", err);
 	}
 };
-//#endregion
-//#region src/psimage.ts
+// src/psimage.ts
 const REGEX_IMAGE_EXT = /png|jp?g|gif/i;
 const REGEX_WEBP_CONVERT_EXT = /ti?f|png|jp?g|gif|webp|avif/i;
 const REGEX_AVIF_CONVERT_EXT = /ti?f|png|jp?g|gif|webp|avif/i;
@@ -351,24 +342,32 @@ function psimage(options = {}) {
 			if (file.isBuffer()) try {
 				const originalSize = Number(file.contents.length);
 				let supportFlag = false;
-				if (convert === "none") if (REGEX_IMAGE_EXT.test(file.extname)) sizeLog(file, originalSize, await transform(file, [
-					mozjpeg_default(mozjpegOptions),
-					optipng_default(optipngOptions),
-					gifsicle_default(gifsicleOptions)
-				]));
-				else supportFlag = true;
-				if (convert === "webp") if (REGEX_WEBP_CONVERT_EXT.test(file.extname)) {
-					const optimizedSize = await transform(file, [webpcon_default(webpOptions)]);
-					file.extname = ".webp";
-					sizeLog(file, originalSize, optimizedSize);
-				} else supportFlag = true;
-				if (convert === "avif") if (REGEX_AVIF_CONVERT_EXT.test(file.extname)) {
-					const optimizedSize = await transform(file, [avifcon_default(avifOptions)]);
-					file.extname = ".avif";
-					sizeLog(file, originalSize, optimizedSize);
-				} else supportFlag = true;
-				if (supportFlag) if (REGEX_SVG_EXT.test(file.extname)) sizeLog(file, originalSize, await transform(file, [svgo_default(svgoOptions)]));
-				else unsuppLog(file);
+				if (convert === "none") {
+					if (REGEX_IMAGE_EXT.test(file.extname)) sizeLog(file, originalSize, await transform(file, [
+						mozjpeg_default(mozjpegOptions),
+						optipng_default(optipngOptions),
+						gifsicle_default(gifsicleOptions)
+					]));
+					else supportFlag = true;
+				}
+				if (convert === "webp") {
+					if (REGEX_WEBP_CONVERT_EXT.test(file.extname)) {
+						const optimizedSize = await transform(file, [webpcon_default(webpOptions)]);
+						file.extname = ".webp";
+						sizeLog(file, originalSize, optimizedSize);
+					} else supportFlag = true;
+				}
+				if (convert === "avif") {
+					if (REGEX_AVIF_CONVERT_EXT.test(file.extname)) {
+						const optimizedSize = await transform(file, [avifcon_default(avifOptions)]);
+						file.extname = ".avif";
+						sizeLog(file, originalSize, optimizedSize);
+					} else supportFlag = true;
+				}
+				if (supportFlag) {
+					if (REGEX_SVG_EXT.test(file.extname)) sizeLog(file, originalSize, await transform(file, [svgo_default(svgoOptions)]));
+					else unsuppLog(file);
+				}
 			} catch (err) {
 				cb(new PluginError(PLUGIN_NAME, err, { fileName: file.path }));
 			}
@@ -423,5 +422,4 @@ function psimage(options = {}) {
 		return Number(data.length);
 	}
 }
-//#endregion
 export { psimage };

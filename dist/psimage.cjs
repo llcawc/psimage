@@ -1,5 +1,5 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-//#region \0rolldown/runtime.js
+// \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -7,36 +7,30 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", {
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
 	value: mod,
 	enumerable: true
 }) : target, mod));
-//#endregion
 let node_buffer = require("node:buffer");
 let node_stream = require("node:stream");
 let chalk = require("chalk");
-chalk = __toESM(chalk, 1);
 let fancy_log = require("fancy-log");
-fancy_log = __toESM(fancy_log, 1);
 let imagemin_neo = require("imagemin-neo");
-imagemin_neo = __toESM(imagemin_neo, 1);
 let plugin_error = require("plugin-error");
-plugin_error = __toESM(plugin_error, 1);
 let plur = require("plur");
-plur = __toESM(plur, 1);
 let pretty_bytes = require("pretty-bytes");
-pretty_bytes = __toESM(pretty_bytes, 1);
 let sharp = require("sharp");
-sharp = __toESM(sharp, 1);
 let gifsicle_neo = require("gifsicle-neo");
 let node_child_process = require("node:child_process");
 let node_fs_promises = require("node:fs/promises");
@@ -46,9 +40,16 @@ let node_util = require("node:util");
 let mozjpeg_neo = require("mozjpeg-neo");
 let optipng_neo = require("optipng-neo");
 let is_svg = require("is-svg");
-is_svg = __toESM(is_svg, 1);
 let svgo = require("svgo");
-//#region src/avifcon.ts
+chalk = __toESM(chalk, 1);
+fancy_log = __toESM(fancy_log, 1);
+imagemin_neo = __toESM(imagemin_neo, 1);
+plugin_error = __toESM(plugin_error, 1);
+plur = __toESM(plur, 1);
+pretty_bytes = __toESM(pretty_bytes, 1);
+sharp = __toESM(sharp, 1);
+is_svg = __toESM(is_svg, 1);
+// src/avifcon.ts
 const defaultAvifOptions = {
 	quality: 90,
 	lossless: false,
@@ -66,8 +67,7 @@ var avifcon_default = (options) => async (buffer) => {
 		throw new plugin_error.default("psimage", err);
 	}
 };
-//#endregion
-//#region src/exec-buffer.ts
+// src/exec-buffer.ts
 const execFileAsync = (0, node_util.promisify)(node_child_process.execFile);
 const inputPlaceholder = Symbol.for("exec-buffer.inputPath");
 const outputPlaceholder = Symbol.for("exec-buffer.outputPath");
@@ -78,11 +78,12 @@ async function execBuffer(options) {
 	const outputPath = (0, node_path.join)(tempDir, `exec-buffer-output-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 	try {
 		await (0, node_fs_promises.writeFile)(inputPath, input);
-		await execFileAsync(bin, args.map((arg) => {
+		const processedArgs = args.map((arg) => {
 			if (arg === inputPlaceholder) return inputPath;
 			if (arg === outputPlaceholder) return outputPath;
 			return arg;
-		}));
+		});
+		await execFileAsync(bin, processedArgs);
 		return await (0, node_fs_promises.readFile)(outputPath);
 	} finally {
 		try {
@@ -97,8 +98,7 @@ const execBufferWithProps = Object.assign(execBuffer, {
 	input: inputPlaceholder,
 	output: outputPlaceholder
 });
-//#endregion
-//#region src/is-gif.ts
+// src/is-gif.ts
 /**
 * Determines if a given buffer contains a GIF image by checking its magic number.
 *
@@ -115,8 +115,7 @@ function isGif(buffer) {
 	if (!buffer || buffer.length < 3) return false;
 	return buffer[0] === 71 && buffer[1] === 73 && buffer[2] === 70;
 }
-//#endregion
-//#region src/gifsicle.ts
+// src/gifsicle.ts
 var gifsicle_default = (options = {}) => async (buffer) => {
 	options = {
 		optimizationLevel: 3,
@@ -138,8 +137,7 @@ var gifsicle_default = (options = {}) => async (buffer) => {
 		args
 	});
 };
-//#endregion
-//#region src/is-jpg.ts
+// src/is-jpg.ts
 /**
 * Determines if a given buffer contains a JPEG image by checking its magic number.
 *
@@ -156,8 +154,7 @@ function isJpg(buffer) {
 	if (!buffer || buffer.length < 3) return false;
 	return buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255;
 }
-//#endregion
-//#region src/mozjpeg.ts
+// src/mozjpeg.ts
 var mozjpeg_default = (options = {}) => async (buffer) => {
 	const opts = {
 		quality: 95,
@@ -199,8 +196,7 @@ var mozjpeg_default = (options = {}) => async (buffer) => {
 		args
 	});
 };
-//#endregion
-//#region src/is-png.ts
+// src/is-png.ts
 /**
 * Determines if a given buffer contains a PNG image by checking its magic number.
 *
@@ -231,8 +227,7 @@ function isPng(buffer) {
 	if (!buffer || buffer.length < 8) return false;
 	return buffer[0] === 137 && buffer[1] === 80 && buffer[2] === 78 && buffer[3] === 71 && buffer[4] === 13 && buffer[5] === 10 && buffer[6] === 26 && buffer[7] === 10;
 }
-//#endregion
-//#region src/optipng.ts
+// src/optipng.ts
 var optipng_default = (options = {}) => async (buffer) => {
 	options = {
 		optimizationLevel: 3,
@@ -266,8 +261,7 @@ var optipng_default = (options = {}) => async (buffer) => {
 		args: arguments_
 	});
 };
-//#endregion
-//#region src/svgo.ts
+// src/svgo.ts
 const defaultSvgoOptions = { multipass: true };
 var svgo_default = (options = {}) => async (buffer) => {
 	try {
@@ -283,8 +277,7 @@ var svgo_default = (options = {}) => async (buffer) => {
 		throw new plugin_error.default("psimage", err);
 	}
 };
-//#endregion
-//#region src/webpcon.ts
+// src/webpcon.ts
 const defaultWebpOptions = {
 	quality: 90,
 	lossless: false
@@ -300,8 +293,7 @@ var webpcon_default = (options) => async (buffer) => {
 		throw new plugin_error.default("psimage", err);
 	}
 };
-//#endregion
-//#region src/psimage.ts
+// src/psimage.ts
 const REGEX_IMAGE_EXT = /png|jp?g|gif/i;
 const REGEX_WEBP_CONVERT_EXT = /ti?f|png|jp?g|gif|webp|avif/i;
 const REGEX_AVIF_CONVERT_EXT = /ti?f|png|jp?g|gif|webp|avif/i;
@@ -382,24 +374,32 @@ function psimage(options = {}) {
 			if (file.isBuffer()) try {
 				const originalSize = Number(file.contents.length);
 				let supportFlag = false;
-				if (convert === "none") if (REGEX_IMAGE_EXT.test(file.extname)) sizeLog(file, originalSize, await transform(file, [
-					mozjpeg_default(mozjpegOptions),
-					optipng_default(optipngOptions),
-					gifsicle_default(gifsicleOptions)
-				]));
-				else supportFlag = true;
-				if (convert === "webp") if (REGEX_WEBP_CONVERT_EXT.test(file.extname)) {
-					const optimizedSize = await transform(file, [webpcon_default(webpOptions)]);
-					file.extname = ".webp";
-					sizeLog(file, originalSize, optimizedSize);
-				} else supportFlag = true;
-				if (convert === "avif") if (REGEX_AVIF_CONVERT_EXT.test(file.extname)) {
-					const optimizedSize = await transform(file, [avifcon_default(avifOptions)]);
-					file.extname = ".avif";
-					sizeLog(file, originalSize, optimizedSize);
-				} else supportFlag = true;
-				if (supportFlag) if (REGEX_SVG_EXT.test(file.extname)) sizeLog(file, originalSize, await transform(file, [svgo_default(svgoOptions)]));
-				else unsuppLog(file);
+				if (convert === "none") {
+					if (REGEX_IMAGE_EXT.test(file.extname)) sizeLog(file, originalSize, await transform(file, [
+						mozjpeg_default(mozjpegOptions),
+						optipng_default(optipngOptions),
+						gifsicle_default(gifsicleOptions)
+					]));
+					else supportFlag = true;
+				}
+				if (convert === "webp") {
+					if (REGEX_WEBP_CONVERT_EXT.test(file.extname)) {
+						const optimizedSize = await transform(file, [webpcon_default(webpOptions)]);
+						file.extname = ".webp";
+						sizeLog(file, originalSize, optimizedSize);
+					} else supportFlag = true;
+				}
+				if (convert === "avif") {
+					if (REGEX_AVIF_CONVERT_EXT.test(file.extname)) {
+						const optimizedSize = await transform(file, [avifcon_default(avifOptions)]);
+						file.extname = ".avif";
+						sizeLog(file, originalSize, optimizedSize);
+					} else supportFlag = true;
+				}
+				if (supportFlag) {
+					if (REGEX_SVG_EXT.test(file.extname)) sizeLog(file, originalSize, await transform(file, [svgo_default(svgoOptions)]));
+					else unsuppLog(file);
+				}
 			} catch (err) {
 				cb(new plugin_error.default(PLUGIN_NAME, err, { fileName: file.path }));
 			}
@@ -454,5 +454,4 @@ function psimage(options = {}) {
 		return Number(data.length);
 	}
 }
-//#endregion
 exports.psimage = psimage;
